@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banker's Algorithm Simulator | Advanced Edition</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  color: white;
+  padding: 20px;
+  font-size: 32px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  letter-spacing: 1px;
+}
+
+header small {
+  display: block;
+  font-size: 14px;
+  font-weight: normal;
+  opacity: 0.9;
+  margin-top: 8px;
+}
+
+.section {
+  background: rgba(255,255,255,0.95);
+  max-width: 1300px;
+  margin: 20px auto;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  backdrop-filter: blur(2px);
+  transition: all 0.3s ease;
+}
+
+h2 {
+  color: #2c3e66;
+  border-left: 5px solid #667eea;
+  padding-left: 15px;
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.6rem;
+}
+
+.control-bar {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+  padding-bottom: 15px;
+  border-bottom: 2px solid #e0e7ff;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-add-process { background: #10b981; color: white; }
+.btn-add-resource { background: #3b82f6; color: white; }
+.btn-reset { background: #ef4444; color: white; }
+.btn-run { background: #f59e0b; color: white; font-size: 16px; padding: 12px 28px; }
+
+.table-container {
+  overflow-x: auto;
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: white;
+}
+
+th {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  padding: 12px 8px;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+}
+
+td {
+  padding: 10px 5px;
+  border-bottom: 1px solid #e2e8f0;
+  transition: background 0.2s;
+}
+
+tr:hover td {
+  background: #f8fafc;
+}
+
+input {
+  width: 70px;
+  padding: 8px 5px;
+  text-align: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.5;
+}
+
+.available-panel {
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  padding: 20px;
+  border-radius: 16px;
+  margin: 20px 0;
+  border: 1px solid #bae6fd;
+}
+
+.available-panel h3 {
+  margin: 0 0 15px 0;
+  color: #0369a1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.available-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+
+.avail-item {
+  background: white;
+  padding: 8px 15px;
+  border-radius: 30px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avail-item label {
+  font-weight: bold;
+  color: #0c4a6e;
+}
+
+.output-panel {
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 20px;
+  border-radius: 16px;
+  margin-top: 20px;
+  font-family: 'Courier New', monospace;
+  transition: all 0.3s;
+}
+
+.output-safe {
+  background: #064e3b;
+  border-left: 6px solid #10b981;
+}
+
+.output-unsafe {
+  background: #7f1d1d;
+  border-left: 6px solid #ef4444;
+}
+
+.output-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sequence {
+  font-size: 16px;
+  word-break: break-all;
+  background: rgba(0,0,0,0.3);
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.stats {
+  display: flex;
+  gap: 15px;
+  margin-top: 15px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.delete-row {
+  color: #ef4444;
+  font-weight: bold;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  transition: transform 0.1s;
+}
+
+.delete-row:hover {
+  transform: scale(1.2);
+  color: #dc2626;
+}
+
+.warning-badge {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  display: inline-block;
+}
+
+footer {
+  text-align: center;
+  color: rgba(255,255,255,0.7);
+  margin-top: 20px;
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  input {
+    width: 55px;
+    padding: 6px 3px;
+  }
+  .btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+  🏦 Banker's Algorithm Simulator
+  <small>Deadlock Avoidance | Resource Allocation | Safe State Detection</small>
+</header>
+
+<div class="section">
+
+  <div class="control-bar">
+    <button class="btn btn-add-process" onclick="addProcess()">➕ Add Process</button>
+    <button class="btn btn-add-resource" onclick="addResource()">➕ Add Resource Type</button>
+    <button class="btn btn-reset" onclick="resetSimulator()">🔄 Reset to Default</button>
+    <button class="btn btn-run" onclick="runBanker()">⚡ Run Banker's Algorithm</button>
+  </div>
+
+  <h2>📊 Allocation & Maximum Need Matrix</h2>
+  <div class="table-container">
+    <table id="bankerTable">
+      <thead id="tableHeader">
+        <tr id="headerRow">
+          <th style="min-width:80px">Process</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+      </tbody>
+    </table>
+  </div>
+
+  <div class="available-panel">
+    <h3>🎯 Available Resources Vector</h3>
+    <div class="available-inputs" id="availableContainer"></div>
+    <div class="warning-badge" style="margin-top:12px; display:inline-block">
+      💡 Available = Total instances - Allocated instances (system-wide)
+    </div>
+  </div>
+
+  <div id="outputPanel" class="output-panel">
+    <div class="output-title">📋 Analysis Result</div>
+    <div id="outputMessage">Click "Run Banker's Algorithm" to check system state</div>
+  </div>
+</div>
+
+<footer>
+  ⚡ Need = Max - Allocation | Algorithm ensures system stays in safe state
+</footer>
+
+<script>
+// Core data
+let processCount = 0;
+let resourceCount = 0;
+
+// Helper: Update the entire UI based on current counts
+function rebuildTable() {
+  const headerRow = document.getElementById("headerRow");
+  const tableBody = document.getElementById("tableBody");
+  
+  // Clear existing header except first cell
+  while (headerRow.children.length > 1) {
+    headerRow.removeChild(headerRow.lastChild);
+  }
+  
+  // Build resource headers
+  for (let i = 0; i < resourceCount; i++) {
+    const thAlloc = document.createElement("th");
+    thAlloc.innerText = `Alloc R${i+1}`;
+    thAlloc.style.background = "#5a67d8";
+    const thMax = document.createElement("th");
+    thMax.innerText = `Max R${i+1}`;
+    thMax.style.background = "#5a67d8";
+    headerRow.appendChild(thAlloc);
+    headerRow.appendChild(thMax);
+  }
+  
+  // Add action column header
+  const thAction = document.createElement("th");
+  thAction.innerText = "Action";
+  thAction.style.background = "#4a5568";
+  thAction.style.width = "60px";
+  headerRow.appendChild(thAction);
+  
+  // Rebuild body rows
+  tableBody.innerHTML = "";
+  for (let i = 0; i < processCount; i++) {
+    const row = document.createElement("tr");
+    row.setAttribute("data-pid", i);
+    
+    // Process name cell
+    const tdName = document.createElement("td");
+    tdName.innerHTML = `<strong>P${i+1}</strong>`;
+    tdName.style.fontWeight = "bold";
+    tdName.style.background = "#f1f5f9";
+    row.appendChild(tdName);
+    
+    // Allocation and Max inputs for each resource
+    for (let r = 0; r < resourceCount; r++) {
+      const tdAlloc = document.createElement("td");
+      const allocInput = document.createElement("input");
+      allocInput.type = "number";
+      allocInput.value = "0";
+      allocInput.min = "0";
+      allocInput.step = "1";
+      allocInput.classList.add("alloc-input");
+      allocInput.setAttribute("data-pid", i);
+      allocInput.setAttribute("data-ridx", r);
+      tdAlloc.appendChild(allocInput);
+      row.appendChild(tdAlloc);
+      
+      const tdMax = document.createElement("td");
+      const maxInput = document.createElement("input");
+      maxInput.type = "number";
+      maxInput.value = "0";
+      maxInput.min = "0";
+      maxInput.step = "1";
+      maxInput.classList.add("max-input");
+      maxInput.setAttribute("data-pid", i);
+      maxInput.setAttribute("data-ridx", r);
+      tdMax.appendChild(maxInput);
+      row.appendChild(tdMax);
+    }
+    
+    // Delete button cell
+    const tdDel = document.createElement("td");
+    const delBtn = document.createElement("button");
+    delBtn.innerHTML = "🗑️";
+    delBtn.classList.add("delete-row");
+    delBtn.title = "Remove Process";
+    delBtn.onclick = (function(pid) { 
+      return function() { removeProcess(pid); }; 
+    })(i);
+    tdDel.appendChild(delBtn);
+    row.appendChild(tdDel);
+    
+    tableBody.appendChild(row);
+  }
+  
+  // If no processes, show a placeholder row
+  if (processCount === 0) {
+    const emptyRow = document.createElement("tr");
+    const tdMsg = document.createElement("td");
+    tdMsg.colSpan = 2 + (resourceCount * 2) + 1;
+    tdMsg.textContent = "No processes. Click 'Add Process' to begin.";
+    tdMsg.style.textAlign = "center";
+    tdMsg.style.padding = "30px";
+    emptyRow.appendChild(tdMsg);
+    tableBody.appendChild(emptyRow);
+  }
+  
+  updateAvailableUI();
+}
+
+// Remove a specific process
+function removeProcess(pid) {
+  if (processCount <= 1) {
+    showTemporaryMessage("⚠️ Cannot remove the last process!", "#f59e0b");
+    return;
+  }
+  
+  // Remove process by rebuilding data from existing rows
+  const rows = document.querySelectorAll("#tableBody tr");
+  const newAllocData = [];
+  const newMaxData = [];
+  
+  for (let i = 0; i < rows.length; i++) {
+    if (i === pid) continue; // skip the one to delete
+    const allocInputs = rows[i].querySelectorAll(".alloc-input");
+    const maxInputs = rows[i].querySelectorAll(".max-input");
+    const allocRow = [];
+    const maxRow = [];
+    allocInputs.forEach(inp => allocRow.push(parseInt(inp.value) || 0));
+    maxInputs.forEach(inp => maxRow.push(parseInt(inp.value) || 0));
+    newAllocData.push(allocRow);
+    newMaxData.push(maxRow);
+  }
+  
+  processCount--;
+  
+  // Rebuild with new data
+  rebuildTable();
+  
+  // Restore values after rebuild
+  const newRows = document.querySelectorAll("#tableBody tr");
+  for (let i = 0; i < newRows.length && i < newAllocData.length; i++) {
+    const allocInputs = newRows[i].querySelectorAll(".alloc-input");
+    const maxInputs = newRows[i].querySelectorAll(".max-input");
+    for (let r = 0; r < resourceCount && r < newAllocData[i].length; r++) {
+      if (allocInputs[r]) allocInputs[r].value = newAllocData[i][r];
+      if (maxInputs[r]) maxInputs[r].value = newMaxData[i][r];
+    }
+  }
+  
+  showTemporaryMessage(`✅ Process P${pid+1} removed`, "#10b981");
+}
+
+function addResource() {
+  resourceCount++;
+  rebuildTable();
+  showTemporaryMessage(`➕ Added Resource R${resourceCount}`, "#3b82f6");
+}
+
+function addProcess() {
+  processCount++;
+  rebuildTable();
+  
+  // Auto-fill some default values for demonstration (optional)
+  const newRow = document.querySelector("#tableBody tr:last-child");
+  if (newRow && resourceCount > 0) {
+    // Set default values to 0 already, but maybe provide hint
+    const allocInputs = newRow.querySelectorAll(".alloc-input");
+    const maxInputs = newRow.querySelectorAll(".max-input");
+    for (let i = 0; i < resourceCount; i++) {
+      if (maxInputs[i]) maxInputs[i].value = "5"; // default max hint
+    }
+  }
+  showTemporaryMessage(`➕ Added Process P${processCount}`, "#10b981");
+}
+
+function resetSimulator() {
+  // Reset to default: 2 processes, 2 resources with example data
+  processCount = 2;
+  resourceCount = 2;
+  rebuildTable();
+  
+  // Set example values for classic banker scenario
+  const rows = document.querySelectorAll("#tableBody tr");
+  if (rows.length >= 2) {
+    // P0: Alloc (0,1) Max (7,5)
+    const p0Alloc = rows[0].querySelectorAll(".alloc-input");
+    const p0Max = rows[0].querySelectorAll(".max-input");
+    if (p0Alloc.length >= 2) { p0Alloc[0].value = "0"; p0Alloc[1].value = "1"; }
+    if (p0Max.length >= 2) { p0Max[0].value = "7"; p0Max[1].value = "5"; }
+    
+    // P1: Alloc (2,0) Max (3,2)
+    const p1Alloc = rows[1].querySelectorAll(".alloc-input");
+    const p1Max = rows[1].querySelectorAll(".max-input");
+    if (p1Alloc.length >= 2) { p1Alloc[0].value = "2"; p1Alloc[1].value = "0"; }
+    if (p1Max.length >= 2) { p1Max[0].value = "3"; p1Max[1].value = "2"; }
+  }
+  
+  // Set available: (3,3)
+  const availContainer = document.getElementById("availableContainer");
+  if (availContainer) {
+    const availInputs = availContainer.querySelectorAll("input");
+    if (availInputs.length >= 2) {
+      availInputs[0].value = "3";
+      availInputs[1].value = "3";
+    }
+  }
+  
+  showTemporaryMessage("🔄 Reset to default example (2 processes, 2 resources)", "#667eea");
+  // Clear output
+  document.getElementById("outputPanel").className = "output-panel";
+  document.getElementById("outputMessage").innerHTML = "Ready. Click 'Run Banker's Algorithm' to analyze.";
+}
+
+function updateAvailableUI() {
+  const container = document.getElementById("availableContainer");
+  container.innerHTML = "";
+  for (let i = 0; i < resourceCount; i++) {
+    const div = document.createElement("div");
+    div.className = "avail-item";
+    div.innerHTML = `
+      <label>R${i+1} :</label>
+      <input type="number" id="avail_${i}" value="0" min="0" step="1" style="width:70px">
+    `;
+    container.appendChild(div);
+  }
+  if (resourceCount === 0) {
+    container.innerHTML = "<span style='color:gray'>No resources defined. Add a resource first.</span>";
+  }
+}
+
+// Helper to show temporary message in output area without overwriting final result
+let tempTimeout;
+function showTemporaryMessage(msg, colorHex) {
+  const outputDiv = document.getElementById("outputMessage");
+  const originalHTML = outputDiv.innerHTML;
+  outputDiv.innerHTML = `<span style="color:${colorHex}">${msg}</span>`;
+  if (tempTimeout) clearTimeout(tempTimeout);
+  tempTimeout = setTimeout(() => {
+    if (document.getElementById("outputMessage")) {
+      // Restore if not overwritten by runBanker
+      const currentMsg = document.getElementById("outputMessage").innerHTML;
+      if (currentMsg.includes(msg)) {
+        document.getElementById("outputMessage").innerHTML = "Ready. Click 'Run Banker's Algorithm' to analyze.";
+      }
+    }
+  }, 2000);
+}
+
+function runBanker() {
+  // Gather data from table
+  const rows = document.querySelectorAll("#tableBody tr");
+  if (processCount === 0 || resourceCount === 0) {
+    document.getElementById("outputPanel").className = "output-panel output-unsafe";
+    document.getElementById("outputMessage").innerHTML = "❌ Error: Need at least one process and one resource type to run the algorithm.";
+    return;
+  }
+  
+  let alloc = [];
+  let max = [];
+  
+  for (let i = 0; i < rows.length; i++) {
+    const allocInputs = rows[i].querySelectorAll(".alloc-input");
+    const maxInputs = rows[i].querySelectorAll(".max-input");
+    if (allocInputs.length === 0) continue;
+    
+    const allocRow = [];
+    const maxRow = [];
+    for (let j = 0; j < resourceCount; j++) {
+      let allocVal = parseInt(allocInputs[j]?.value);
+      let maxVal = parseInt(maxInputs[j]?.value);
+      if (isNaN(allocVal)) allocVal = 0;
+      if (isNaN(maxVal)) maxVal = 0;
+      if (maxVal < allocVal) {
+        document.getElementById("outputPanel").className = "output-panel output-unsafe";
+        document.getElementById("outputMessage").innerHTML = `⚠️ Validation Error: Process P${i+1}: Max[${j}] (${maxVal}) cannot be less than Allocation[${j}] (${allocVal}).`;
+        return;
+      }
+      allocRow.push(allocVal);
+      maxRow.push(maxVal);
+    }
+    alloc.push(allocRow);
+    max.push(maxRow);
+  }
+  
+  // Gather available vector
+  let avail = [];
+  for (let i = 0; i < resourceCount; i++) {
+    const availInput = document.getElementById(`avail_${i}`);
+    let val = availInput ? parseInt(availInput.value) : 0;
+    if (isNaN(val)) val = 0;
+    avail.push(val);
+  }
+  
+  // Calculate Need Matrix
+  let need = [];
+  for (let i = 0; i < processCount; i++) {
+    need[i] = [];
+    for (let j = 0; j < resourceCount; j++) {
+      need[i][j] = max[i][j] - alloc[i][j];
+      if (need[i][j] < 0) {
+        document.getElementById("outputPanel").className = "output-panel output-unsafe";
+        document.getElementById("outputMessage").innerHTML = `❌ Inconsistent data: Need negative for P${i+1} R${j+1}. Check Max ≥ Allocation.`;
+        return;
+      }
+    }
+  }
+  
+  // Banker's Algorithm
+  let finish = Array(processCount).fill(false);
+  let work = [...avail];
+  let safeSeq = [];
+  
+  // Validate total allocated vs available? optional warning
+  let totalAlloc = Array(resourceCount).fill(0);
+  for (let i = 0; i < processCount; i++) {
+    for (let j = 0; j < resourceCount; j++) {
+      totalAlloc[j] += alloc[i][j];
+    }
+  }
+  
+  // Main safety algorithm
+  let found;
+  while (safeSeq.length < processCount) {
+    found = false;
+    for (let i = 0; i < processCount; i++) {
+      if (!finish[i]) {
+        let canRun = true;
+        for (let j = 0; j < resourceCount; j++) {
+          if (need[i][j] > work[j]) {
+            canRun = false;
+            break;
+          }
+        }
+        if (canRun) {
+          for (let j = 0; j < resourceCount; j++) {
+            work[j] += alloc[i][j];
+          }
+          safeSeq.push(`P${i+1}`);
+          finish[i] = true;
+          found = true;
+        }
+      }
+    }
+    if (!found) break;
+  }
+  
+  const outputPanel = document.getElementById("outputPanel");
+  const outputMsgDiv = document.getElementById("outputMessage");
+  
+  if (safeSeq.length === processCount) {
+    outputPanel.className = "output-panel output-safe";
+    let seqHtml = `<div class="sequence">🔐 Safe Sequence: ${safeSeq.join(" → ")}</div>`;
+    seqHtml += `<div class="stats">📊 Final Available Vector: [${work.join(", ")}] | ✅ System in SAFE state</div>`;
+    seqHtml += `<div style="margin-top:12px; font-size:13px;">💡 The algorithm ensures no deadlock occurs if requests follow safe order.</div>`;
+    outputMsgDiv.innerHTML = seqHtml;
+  } else {
+    outputPanel.className = "output-panel output-unsafe";
+    let deadMsg = `<div class="sequence">⚠️ UNSAFE State Detected! No safe execution sequence exists.</div>`;
+    deadMsg += `<div class="stats">❌ System may enter DEADLOCK if all processes request maximum resources simultaneously.</div>`;
+    deadMsg += `<div style="margin-top:12px; font-size:13px;">🔍 Suggestions: Release some resources, increase available units, or adjust Max claims.</div>`;
+    outputMsgDiv.innerHTML = deadMsg;
+  }
+  
+  // Additional diagnostics: Show Need matrix in console but also optional extra info
+  console.log("=== Banker's Algorithm Details ===");
+  console.log("Allocation:", alloc);
+  console.log("Max:", max);
+  console.log("Need:", need);
+  console.log("Available:", avail);
+  console.log("Safe Sequence:", safeSeq);
+}
+
+// Initialize default scenario (2 processes, 2 resources with meaningful values)
+function initDefault() {
+  processCount = 2;
+  resourceCount = 2;
+  rebuildTable();
+  
+  const rows = document.querySelectorAll("#tableBody tr");
+  if (rows.length >= 2) {
+    // Process 0
+    const p0Alloc = rows[0].querySelectorAll(".alloc-input");
+    const p0Max = rows[0].querySelectorAll(".max-input");
+    if (p0Alloc.length >= 2) { p0Alloc[0].value = "1"; p0Alloc[1].value = "0"; }
+    if (p0Max.length >= 2) { p0Max[0].value = "3"; p0Max[1].value = "2"; }
+    
+    // Process 1
+    const p1Alloc = rows[1].querySelectorAll(".alloc-input");
+    const p1Max = rows[1].querySelectorAll(".max-input");
+    if (p1Alloc.length >= 2) { p1Alloc[0].value = "1"; p1Alloc[1].value = "2"; }
+    if (p1Max.length >= 2) { p1Max[0].value = "4"; p1Max[1].value = "3"; }
+  }
+  
+  // Set available: (1, 1)
+  const availContainer = document.getElementById("availableContainer");
+  if (availContainer) {
+    const availInputs = availContainer.querySelectorAll("input");
+    if (availInputs.length >= 2) {
+      availInputs[0].value = "1";
+      availInputs[1].value = "1";
+    }
+  }
+}
+
+// On page load, set a proper working example
+window.addEventListener("DOMContentLoaded", () => {
+  initDefault();
+  showTemporaryMessage("✨ Enhanced Banker's Algorithm ready! Add processes/resources or modify values.", "#667eea");
+});
+</script>
+</body>
+</html>
